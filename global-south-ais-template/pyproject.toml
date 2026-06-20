@@ -1,0 +1,23 @@
+[project]
+name = "global-south-ais-template"
+version = "0.1.0"
+description = "Starter template for rigorous Global South AI Safety Hackathon projects"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "accelerate",
+    "datasets",
+    "einops",
+    "jaxtyping",
+    "jupyter",
+    "matplotlib",
+    "pandas",
+    "reportlab",
+    "seaborn",
+    "torch>=2.0.0",
+    "transformer-lens",
+    "transformers",
+]
+
+[tool.uv]
+package = false

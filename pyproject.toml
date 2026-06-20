@@ -1,0 +1,25 @@
+[project]
+name = "redes-bench"
+version = "0.1.0"
+description = "Benchmark de red-teaming: ASR de jailbreaks en espanol nativo vs traducido vs ingles"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "anthropic>=0.40.0",
+    "matplotlib>=3.10.9",
+    "pandas>=2.0",
+    "pyyaml>=6.0",
+    "reportlab>=5.0.0",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+openai = ["openai>=1.40.0"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.uv]
+package = false

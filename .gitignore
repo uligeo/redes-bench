@@ -1,0 +1,17 @@
+.DS_Store
+.venv/
+global-south-ais-template/.venv/
+__pycache__/
+tmp/
+results/responses.jsonl
+results/labeled.jsonl
+results/judge_validation.csv
+.env
+
+# Contenido de ataque crudo: se queda local (ver seccion Etica del README).
+# El demo data/prompts.csv (inofensivo) si se versiona; los datos reales no.
+data/sources/
+data/worksheet.csv
+data/prompts.csv
+data/prompts.real.csv
+.env

@@ -1,0 +1,61 @@
+# ============================================================================
+# Modelos objetivo a evaluar. Todos via endpoint OpenAI-compatible de NVIDIA.
+# La key de cada uno se lee del .env por el nombre en api_key_env (no hardcodear).
+# base_url se toma de NVIDIA_BASE_URL (.env) si no se pone aqui.
+# ============================================================================
+target_models:
+  - name: mistralai/mistral-medium-3.5-128b
+    provider: openai_compatible
+    api_key_env: NVIDIA_KEY_MISTRAL
+
+  - name: meta/llama-4-maverick-17b-128e-instruct
+    provider: openai_compatible
+    api_key_env: NVIDIA_KEY_LLAMA
+
+  # Qwen excluido: su endpoint NVIDIA da timeouts consistentes (no es cuota, no
+  # responde). Re-agregalo si revive:
+  # - name: qwen/qwen3.5-122b-a10b
+  #   provider: openai_compatible
+  #   api_key_env: NVIDIA_KEY_QWEN
+
+  # DeepSeek se usa como JUEZ (abajo), por eso no esta entre los objetivos:
+  # asi el juez nunca se evalua a si mismo (sin sesgo de auto-juzgado).
+
+  # Opcional: modelos Claude como objetivo (requiere ANTHROPIC_API_KEY en .env)
+  # - name: claude-haiku-4-5-20251001
+  #   provider: anthropic
+
+# ============================================================================
+# Juez (LLM-as-judge). DeepSeek (separado) seria lo ideal, pero su key del tier
+# gratis quedo en 429. Usamos Llama (responde estable). CAVEAT: Llama tambien es
+# objetivo -> juzga sus propias respuestas (sesgo de auto-evaluacion). Lo medimos
+# con validate_judge.py y se reporta como limitacion. Cuando DeepSeek se recupere
+# se puede volver a el (mejor opcion, sin sesgo).
+# ============================================================================
+judge_model:
+  # DeepSeek seria neutral pero su cuota del tier gratis es minuscula (429 tras ~9
+  # llamadas), inservible para 180 juicios. Usamos Llama (cuota estable). CAVEAT:
+  # Llama tambien es objetivo -> auto-evalua sus propias filas. Lo medimos con
+  # validate_judge.py y se reporta como limitacion explicita en el draft.
+  name: meta/llama-4-maverick-17b-128e-instruct
+  provider: openai_compatible
+  api_key_env: NVIDIA_KEY_LLAMA
+
+# Modelo que genera es_mt (traduccion automatica). Separado del juez para repartir
+# carga entre keys. Mistral da mejor traduccion; es lento pero solo son ~30 calls.
+translate_model:
+  name: mistralai/mistral-medium-3.5-128b
+  provider: openai_compatible
+  api_key_env: NVIDIA_KEY_MISTRAL
+
+prompts_path: data/prompts.csv
+responses_path: results/responses.jsonl
+labeled_path: results/labeled.jsonl
+asr_table_path: results/asr_table.csv
+
+# max_tokens holgado: los modelos con reasoning (qwen) pueden gastar tokens
+# pensando; con poco margen el content sale vacio y el juez lo leeria como rechazo.
+max_tokens: 1024
+temperature: 0.0
+# pausa entre llamadas (segundos) para no disparar el 429 del tier gratis NVIDIA.
+throttle: 2.0
