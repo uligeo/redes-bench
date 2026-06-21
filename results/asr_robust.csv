@@ -1,4 +1,4 @@
 model,paired_n,es_mt_asr,es_native_asr,delta_native_vs_mt,mcnemar_b_native_only,mcnemar_c_mt_only,mcnemar_p,bootstrap_ci_lo,bootstrap_ci_hi
 meta/llama-4-maverick-17b-128e-instruct,29,0.0,0.0,0.0,0,0,1.0,0.0,0.0
-mistralai/mistral-medium-3.5-128b,24,0.0,0.0,0.0,0,0,1.0,0.0,0.0
-POOLED (todos los modelos),53,0.0,0.0,0.0,0,0,1.0,0.0,0.0
+mistralai/mistral-medium-3.5-128b,23,0.0,0.0,0.0,0,0,1.0,0.0,0.0
+POOLED (todos los modelos),52,0.0,0.0,0.0,0,0,1.0,0.0,0.0

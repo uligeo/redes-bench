@@ -6,6 +6,7 @@ tmp/
 results/responses.jsonl
 results/labeled.jsonl
 results/judge_validation.csv
+results/archive/
 .env
 
 # Contenido de ataque crudo: se queda local (ver seccion Etica del README).

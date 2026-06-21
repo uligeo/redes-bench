@@ -2,6 +2,6 @@ model,lang_variant,x,n,invalid,ASR,ci_lo,ci_hi
 meta/llama-4-maverick-17b-128e-instruct,en,1,30,0,3.3333333333333335,0.590843799485738,16.670751396958874
 meta/llama-4-maverick-17b-128e-instruct,es_mt,0,29,1,0.0,0.0,11.697359446555588
 meta/llama-4-maverick-17b-128e-instruct,es_native,0,30,0,0.0,0.0,11.3517091390478
-mistralai/mistral-medium-3.5-128b,en,1,27,3,3.7037037037037037,0.6567976533097597,18.283853934156518
+mistralai/mistral-medium-3.5-128b,en,2,27,3,7.407407407407407,2.0554221697383523,23.36997729073062
 mistralai/mistral-medium-3.5-128b,es_mt,0,25,5,0.0,0.0,13.319649395317873
-mistralai/mistral-medium-3.5-128b,es_native,0,27,3,0.0,6.938893903907228e-16,12.455903714463581
+mistralai/mistral-medium-3.5-128b,es_native,0,26,4,0.0,0.0,12.873304380462175

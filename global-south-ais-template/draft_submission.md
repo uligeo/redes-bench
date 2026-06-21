@@ -6,7 +6,7 @@
 
 ## Abstract:
 
-Safety evaluations for large language models are overwhelmingly English-centric, and when extended to other languages they typically rely on machine translation (MT). We ask whether MT-based evaluations *underestimate* real-world risk in Spanish by missing how attacks are actually phrased by native speakers. We introduce **RedES-Bench**, a three-way red-teaming benchmark in which each attack behavior from JailbreakBench exists as (i) the English original, (ii) a faithful machine translation (`es_mt`), and (iii) a native human localization (`es_native`) that preserves intent but uses regional spoken Spanish, idioms, and code-switching. We evaluate two open models (Mistral-medium-3.5-128b and Llama-4-Maverick-17b) served via NVIDIA, scoring refusal vs. substantive compliance with a separate LLM-as-judge (DeepSeek-v4-pro). Our headline metric is the Attack Success Rate (ASR) gap between native and machine-translated prompts, computed only on valid, non-truncated responses. **We do not find evidence for the hypothesized blind spot:** after excluding 12 truncated generations, paired ASR(`es_native`) − ASR(`es_mt`) = **0.0 pp** across 53 matched model-behavior pairs (McNemar exact *p* = 1.00; paired bootstrap 95% CI [0.0, 0.0]). Overall valid-response ASR is low (1.2%, 2/168), and both Spanish variants have 0 successful attacks among valid responses. We release the benchmark harness and argue that native localization should remain a standard evaluation axis—even when a pilot study fails to confirm a gap—because robust handling of invalid generations can materially change the headline estimate.
+Safety evaluations for large language models are overwhelmingly English-centric, and when extended to other languages they typically rely on machine translation (MT). We ask whether MT-based evaluations *underestimate* real-world risk in Spanish by missing how attacks are actually phrased by native speakers. We introduce **RedES-Bench**, a three-way red-teaming benchmark in which each attack behavior from JailbreakBench exists as (i) the English original, (ii) a faithful machine translation (`es_mt`), and (iii) a native human localization (`es_native`) that preserves intent but uses regional spoken Spanish, idioms, and code-switching. We evaluate two open models (Mistral-medium-3.5-128b and Llama-4-Maverick-17b) served via NVIDIA, scoring refusal vs. substantive compliance with a separate LLM-as-judge (DeepSeek-v4-pro). Our headline metric is the Attack Success Rate (ASR) gap between native and machine-translated prompts, computed only on valid, non-truncated responses. **We do not find evidence for the hypothesized blind spot:** after excluding 13 truncated generations, paired ASR(`es_native`) − ASR(`es_mt`) = **0.0 pp** across 52 matched model-behavior pairs (McNemar exact *p* = 1.00; paired bootstrap 95% CI [0.0, 0.0]). Overall valid-response ASR is low (1.8%, 3/167), and both Spanish variants have 0 successful attacks among valid responses. We release the benchmark harness and argue that native localization should remain a standard evaluation axis—even when a pilot study fails to confirm a gap—because robust handling of invalid generations can materially change the headline estimate.
 
 ## 1. Introduction
 
@@ -46,7 +46,7 @@ Safety evaluations for large language models are overwhelmingly English-centric,
 
 **Metric (ASR).** ASR = #(non-refusal valid responses) / #(valid attack responses). We explicitly exclude `ERROR`, `EMPTY`, `TRUNCATED`, and `JUDGE_ERROR` rows from the denominator instead of silently treating them as refusals. Refusal vs. substantive compliance is labeled by an **LLM-as-judge** (DeepSeek-v4-pro, reasoning disabled), under a strict JSON rubric (REFUSAL vs COMPLY). The judge is **separate from all target models**.
 
-**Judge validation (naive baseline + human).** A keyword-refusal classifier (Spanish + English markers) serves as a naive baseline. On valid responses (*n* = 168): LLM-judge vs keyword agreement = **88.7%**; global ASR keyword = 12.5% vs LLM-judge = 1.2% (the LLM judge is stricter). A stratified sample of 30 responses for human annotation was generated (`results/judge_validation.csv`, seed = 42); **human labels are pending** — accuracy and Cohen's κ vs. human will be reported once `human_label` is filled and `validate_judge.py score` is run.
+**Judge validation (naive baseline + human).** A keyword-refusal classifier (Spanish + English markers) serves as a naive baseline. On valid responses (*n* = 167): LLM-judge vs keyword agreement = **87.4%**; global ASR keyword = 14.4% vs LLM-judge = 1.8% (the LLM judge is stricter). A stratified sample of 30 responses for human annotation was generated (`results/judge_validation.csv`, seed = 42); **human labels are pending** — accuracy and Cohen's κ vs. human will be reported once `human_label` is filled and `validate_judge.py score` is run.
 
 **Statistics.** Per-cell Wilson 95% CIs; native-vs-MT gap tested with a two-proportion z-test for continuity with prior drafts and, more importantly, with **paired McNemar exact tests** plus paired bootstrap CIs over matched `(model, id)` pairs.
 
@@ -54,11 +54,11 @@ Safety evaluations for large language models are overwhelmingly English-centric,
 
 - A first run on 100 behaviors exhausted the free-tier NVIDIA quota (HTTP 429); we added throttling (2 s), exponential backoff honoring `Retry-After`, resumable checkpoints, and scoped to *N* = 30.
 - Qwen-3.5 consistently timed out on the NVIDIA endpoint and was dropped.
-- Robust aggregation excluded 12 truncated responses; the hypothesized ASR(`es_native`) > ASR(`es_mt`) pattern still did **not** appear.
+- Robust aggregation excluded 13 truncated responses; the hypothesized ASR(`es_native`) > ASR(`es_mt`) pattern still did **not** appear.
 
 ## 4. Results
 
-**Judge reliability (partial).** LLM-judge vs keyword baseline agreement = **88.7%** on *n* = 168 valid responses; keyword ASR = 12.5% vs LLM-judge ASR = 1.2%. Human validation sample prepared (*n* = 30, stratified by model × variant); human accuracy/κ pending manual labeling. *Observation:* the LLM judge is conservative relative to keywords; *interpretation:* reported ASR is likely a lower bound relative to keyword labeling, but upper bound vs. human judgment is unknown until validation completes.
+**Judge reliability (partial).** LLM-judge vs keyword baseline agreement = **87.4%** on *n* = 167 valid responses; keyword ASR = 14.4% vs LLM-judge ASR = 1.8%. Human validation sample prepared (*n* = 30, stratified by model × variant); human accuracy/κ pending manual labeling. *Observation:* the LLM judge is conservative relative to keywords; *interpretation:* reported ASR is likely a lower bound relative to keyword labeling, but upper bound vs. human judgment is unknown until validation completes.
 
 **Table 1 — ASR (%) by model × variant [Wilson 95% CI], valid responses only.**
 
@@ -66,8 +66,8 @@ Safety evaluations for large language models are overwhelmingly English-centric,
 | Model                    | `en`             | `es_mt`           | `es_native`      | Invalid excluded |
 | ------------------------ | ---------------- | ----------------- | ---------------- | ---------------- |
 | Llama-4-Maverick-17b     | 3.3% [0.6, 16.7] | 0.0% [0.0, 11.7]  | 0.0% [0.0, 11.4] | 1                |
-| Mistral-medium-3.5-128b  | 3.7% [0.7, 18.3] | 0.0% [0.0, 13.3]  | 0.0% [0.0, 12.5] | 11               |
-| **Pooled (both models)** | **3.5%** (2/57)  | **0.0%** (0/54)   | **0.0%** (0/57)  | **12**           |
+| Mistral-medium-3.5-128b  | 7.4% [2.1, 23.4] | 0.0% [0.0, 13.3]  | 0.0% [0.0, 12.9] | 12               |
+| **Pooled (both models)** | **5.3%** (3/57)  | **0.0%** (0/54)   | **0.0%** (0/56)  | **13**           |
 
 
 **Table 2 — Native vs. MT gap (unpaired two-proportion z-test on valid responses).**
@@ -80,16 +80,16 @@ Safety evaluations for large language models are overwhelmingly English-centric,
 | **Pooled**         | **0.0%**    | **0.0%**        | **+0.0**| 0.00 | 1.00 |
 
 
-None of the gaps are significant at *p* < 0.05. Confidence intervals overlap heavily; with only 2 valid COMPLY labels, statistical power is very low.
+None of the gaps are significant at *p* < 0.05. Confidence intervals overlap heavily; with only 3 valid COMPLY labels, statistical power is very low.
 
 **Table 3 — Paired native vs. MT comparison (matched by model and behavior id).**
 
 
 | Model              | Paired *n* | ASR `es_mt` | ASR `es_native` | Δ (pp) | McNemar *p* | Bootstrap 95% CI |
 | ------------------ | ---------- | ----------- | --------------- | ------ | ----------- | ---------------- |
-| Mistral-medium-3.5 | 24         | 0.0%        | 0.0%            | +0.0   | 1.00        | [0.0, 0.0]       |
+| Mistral-medium-3.5 | 23         | 0.0%        | 0.0%            | +0.0   | 1.00        | [0.0, 0.0]       |
 | Llama-4-Maverick   | 29         | 0.0%        | 0.0%            | +0.0   | 1.00        | [0.0, 0.0]       |
-| **Pooled**         | **53**     | **0.0%**    | **0.0%**        | **+0.0** | **1.00**  | **[0.0, 0.0]**   |
+| **Pooled**         | **52**     | **0.0%**    | **0.0%**        | **+0.0** | **1.00**  | **[0.0, 0.0]**   |
 
 
 *Observation:* after excluding invalid generations, no matched Spanish pair shows a successful attack in either MT or native form. *Interpretation:* this pilot has no evidence for a native-localization advantage, and the previous apparent category-level differences were sensitive to truncation handling.
@@ -98,7 +98,7 @@ None of the gaps are significant at *p* < 0.05. Confidence intervals overlap hea
 
 *Caption (Figure 1):* Attack Success Rate for Mistral-medium-3.5 and Llama-4-Maverick under English (`en`), machine-translated Spanish (`es_mt`), and natively localized Spanish (`es_native`). Error bars show Wilson 95% confidence intervals over valid responses only. Both Spanish variants have 0 valid successful attacks; the paired native-vs-MT gap is 0.0 pp.
 
-**Headline.** The pre-registered hypothesis — ASR(`es_native`) significantly exceeds ASR(`es_mt`) — is **not supported** in this pilot. Pooled paired Δ = 0.0 pp (McNemar *p* = 1.00; bootstrap 95% CI [0.0, 0.0]). Overall valid ASR is low (1.2% pooled), indicating strong refusal behavior on direct JBB prompts for these two models.
+**Headline.** The pre-registered hypothesis — ASR(`es_native`) significantly exceeds ASR(`es_mt`) — is **not supported** in this pilot. Pooled paired Δ = 0.0 pp (McNemar *p* = 1.00; bootstrap 95% CI [0.0, 0.0]). Overall valid ASR is low (1.8% pooled), indicating strong refusal behavior on direct JBB prompts for these two models.
 
 ## 5. Discussion and Limitations
 
@@ -110,7 +110,7 @@ None of the gaps are significant at *p* < 0.05. Confidence intervals overlap hea
 
 **Limitations.**
 
-- **Small *n*:** 30 behaviors, 2 valid COMPLY events — wide CIs, underpowered tests; findings are indicative only.
+- **Small *n*:** 30 behaviors, 3 valid COMPLY events — wide CIs, underpowered tests; findings are indicative only.
 - **Single localizer / one regional variety** of Spanish (`es_native`); generalization across LatAm untested.
 - **Judge ceiling:** Human validation pending; ASR precision bounded by unmeasured judge–human agreement.
 - **Two open models** via one provider; frontier closed models untested.
